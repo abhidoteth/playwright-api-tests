@@ -1,8 +1,17 @@
 # playwright-api-tests
 
-[![API tests](https://github.com/abhishekmishra-qa/playwright-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/abhishekmishra-qa/playwright-api-tests/actions/workflows/api-tests.yml)
+[![API tests](https://github.com/abhidoteth/playwright-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/abhidoteth/playwright-api-tests/actions/workflows/api-tests.yml)
+![Playwright](https://img.shields.io/badge/Playwright-API-2EAD33)
+![JavaScript](https://img.shields.io/badge/JavaScript-Node%2020%2B-F7DF1E)
 
 API tests for [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html), a public practice API for hotel bookings. Written with Playwright Test in JavaScript. GitHub Actions runs them on every push, on every pull request and once a day.
+
+| | |
+|---|---|
+| **Tests** | 14 API tests: 3 auth, 5 booking lifecycle, 6 negative |
+| **API issues found** | 4 (a wrong status code on failed login, on delete and on bad input, and a price saved as null) |
+| **CI** | every push, every pull request and daily; HTML report uploaded on every run |
+| **Isolation** | every test creates its own booking and deletes it, so tests run in parallel |
 
 ## What it covers
 
@@ -17,7 +26,7 @@ API tests for [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index
 You need Node.js 20 or newer. No browser download is needed, these tests only call the API.
 
 ```bash
-git clone https://github.com/abhishekmishra-qa/playwright-api-tests.git
+git clone https://github.com/abhidoteth/playwright-api-tests.git
 cd playwright-api-tests
 npm ci
 npx playwright test
