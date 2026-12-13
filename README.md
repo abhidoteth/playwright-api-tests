@@ -1,36 +1,50 @@
 # playwright-api-tests
 
 [![API tests](https://github.com/abhidoteth/playwright-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/abhidoteth/playwright-api-tests/actions/workflows/api-tests.yml)
-![Playwright](https://img.shields.io/badge/Playwright-API-2EAD33)
-![JavaScript](https://img.shields.io/badge/JavaScript-Node%2020%2B-F7DF1E)
 
-API tests for [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html), a public practice API for hotel bookings. Written with Playwright Test in JavaScript. GitHub Actions runs them on every push, on every pull request and once a day.
+Playwright API tests for [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html), a public practice API for hotel bookings.
 
-| | |
-|---|---|
-| **Tests** | 14 API tests: 3 auth, 5 booking lifecycle, 6 negative |
-| **API issues found** | 4 (a wrong status code on failed login, on delete and on bad input, and a price saved as null) |
-| **CI** | every push, every pull request and daily; HTML report uploaded on every run |
-| **Isolation** | every test creates its own booking and deletes it, so tests run in parallel |
+**What it shows**
 
-## What it covers
+- 14 API tests: 3 auth, 5 booking lifecycle (create, read, PUT, PATCH, delete), 6 negative
+- Checks on the response shape (field names and types), not only status codes
+- Test isolation: every test creates its own booking and deletes it, so tests run in parallel
+- A known API bug kept as an expected failure (`test.fail`), so it stays visible without breaking the build
+- GitHub Actions on every push, every pull request and once a day, with the HTML report uploaded
 
-- Health check and login, with good and bad credentials
-- The full life of a booking: create, read, update (PUT), partial update (PATCH) and delete
-- Negative cases: no token, fake token, an id that does not exist, missing fields
-- Response shape: field names and types, not only status codes
-- One known bug in the API, kept as an expected failure
+**Stack:** JavaScript, Node 20+, Playwright Test (API only, no browser download), GitHub Actions
 
-## How to run
-
-You need Node.js 20 or newer. No browser download is needed, these tests only call the API.
+## Quick start
 
 ```bash
-git clone https://github.com/abhidoteth/playwright-api-tests.git
-cd playwright-api-tests
 npm ci
 npx playwright test
 npx playwright show-report
+```
+
+Sample output:
+
+```text
+Running 14 tests using 4 workers
+  ✓   3 tests/bookings.spec.js › create a booking: returns an id and saves exactly what we sent (1.0s)
+  ✓   8 tests/health-auth.spec.js › login with a wrong password is refused (586ms)
+  ...
+  ✘  14 tests/negative.spec.js › known bug: a price sent as text is accepted and saved as null (1.1s)
+
+  14 passed (4.9s)
+```
+
+Test 14 is marked as an expected failure, so its ✘ counts as a pass. If the API is ever fixed, that test fails and tells you.
+
+## Folder map
+
+```text
+tests/fixtures.js          shared fixtures: login token, a fresh booking per test, cleanup
+tests/health-auth.spec.js  health check and login
+tests/bookings.spec.js     booking lifecycle
+tests/negative.spec.js     no token, fake token, unknown id, missing fields, known bug
+playwright.config.js       base URL, retries on CI, HTML report
+.github/workflows/         api-tests.yml: push, pull request, daily
 ```
 
 ## Test cases
@@ -59,11 +73,9 @@ npx playwright show-report
 - The login is the public demo login from the Restful Booker docs.
 - On CI a failed test is retried once, because the practice API is shared and sometimes slow. The HTML report is uploaded as an artifact on every run.
 
-## What I noticed about this API
+## API issues the tests show
 
 - A failed login answers 200 instead of 401.
 - A delete answers 201 instead of 200 or 204.
 - A booking with missing fields gives a 500 instead of a 400.
 - A price sent as text is accepted and saved as null (test 14).
-
-Built with Claude Code as a pair: I designed the test cases and reviewed every test.

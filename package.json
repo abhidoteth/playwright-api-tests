@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Playwright API test suite on a public practice API, with GitHub Actions",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "test": "playwright test",
     "report": "playwright show-report"
