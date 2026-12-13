@@ -47,6 +47,13 @@ playwright.config.js       base URL, retries on CI, HTML report
 .github/workflows/         api-tests.yml: push, pull request, daily
 ```
 
+## Why I chose this
+
+- **A public practice API.** All the code and data can be public, with no company data.
+- **API tests only.** There's no browser to start, so the whole suite runs in about 5 seconds.
+- **One booking per test, from a fixture.** Tests don't share data, so they run in parallel and in any order.
+- **The known bug stays as `test.fail`.** It's tracked in the suite, not hidden or deleted. If the API is fixed, the test tells you.
+
 ## Test cases
 
 | # | File | Test case | Expected result |
