@@ -16,7 +16,7 @@ test('update without a token is refused (403) and nothing changes', async ({ req
   expect(await saved.json()).toEqual(booking.data);
 });
 
-test('partial update with a fake token is refused (403)', async ({ request, booking }) => {
+test('partial update with a fake token is refused (403) and nothing changes', async ({ request, booking }) => {
   // Checks that the API validates the token, not just that one is there.
   const response = await request.patch(`/booking/${booking.id}`, {
     data: { firstname: 'Changed' },
@@ -24,6 +24,9 @@ test('partial update with a fake token is refused (403)', async ({ request, book
   });
 
   expect(response.status()).toBe(403);
+
+  const saved = await request.get(`/booking/${booking.id}`);
+  expect(await saved.json()).toEqual(booking.data);
 });
 
 test('delete without a token is refused (403) and the booking stays', async ({ request, booking }) => {

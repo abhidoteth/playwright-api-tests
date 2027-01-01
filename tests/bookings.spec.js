@@ -24,11 +24,10 @@ test('get a booking by id: right data and right field types', async ({ request, 
 
   expect(response.status()).toBe(200);
   const body = await response.json();
-  expect(body).toEqual(booking.data);
 
-  // Shape check: apps that use this API rely on these fields and types.
+  // First the shape: apps that use this API rely on these fields and types.
   // A missing field, an extra field, a price as text or a date in another format would break them.
-  expect(body).toEqual({
+  expect(body, 'field names and types').toEqual({
     firstname: expect.any(String),
     lastname: expect.any(String),
     totalprice: expect.any(Number),
@@ -39,6 +38,9 @@ test('get a booking by id: right data and right field types', async ({ request, 
     },
     additionalneeds: expect.any(String),
   });
+
+  // Then the values: exactly what we saved.
+  expect(body, 'values').toEqual(booking.data);
 });
 
 test('update a booking (PUT): every field is replaced', async ({ request, booking, token }) => {

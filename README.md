@@ -61,14 +61,14 @@ playwright.config.js       base URL, retries on CI, HTML report
 |---|------|-----------|-----------------|
 | 1 | health-auth | Health check | `GET /ping` answers 201 |
 | 2 | health-auth | Log in with the demo account | 200 and a token |
-| 3 | health-auth | Log in with a wrong password | "Bad credentials" and no token |
+| 3 | health-auth | Log in with a wrong password | 200 (see the issues below), "Bad credentials" and no token |
 | 4 | bookings | Create a booking | 200, a booking id, data saved exactly as sent |
 | 5 | bookings | Get a booking by id | Same data, right field types and date format |
 | 6 | bookings | Update a booking (PUT) | All fields replaced, also on a fresh read |
 | 7 | bookings | Partial update (PATCH) | Only the sent fields change |
 | 8 | bookings | Delete a booking | 201, then the booking answers 404 |
 | 9 | negative | Update without a token | 403 and the booking is unchanged |
-| 10 | negative | Partial update with a fake token | 403 |
+| 10 | negative | Partial update with a fake token | 403 and the booking is unchanged |
 | 11 | negative | Delete without a token | 403 and the booking is still there |
 | 12 | negative | Get a booking that does not exist | 404 |
 | 13 | negative | Known bug: booking with missing fields | Should be refused with a 4xx, but the API answers 500. Marked as an expected failure |
@@ -83,7 +83,7 @@ playwright.config.js       base URL, retries on CI, HTML report
 
 ## API issues the tests show
 
-- A failed login answers 200 instead of 401.
-- A delete answers 201 instead of 200 or 204.
+- A failed login answers 200 instead of 401 (test 3).
+- A delete answers 201 instead of 200 or 204 (test 8).
 - A booking with missing fields gives a 500 instead of a 400 (test 13).
 - A price sent as text is accepted and saved as null (test 14).
