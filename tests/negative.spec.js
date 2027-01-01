@@ -42,26 +42,35 @@ test('get a booking that does not exist returns 404', async ({ request }) => {
   expect(response.status()).toBe(404);
 });
 
-test('create a booking with missing fields is refused', async ({ request }) => {
-  const response = await request.post('/booking', { data: { firstname: 'Only a first name' } });
+// The last two tests are about bugs that are still open in this API. The right answer would be a 4xx
+// ("your request is wrong"). In each test only the last line may fail: test.fail() marks it as expected.
+// So the run stays green while the bug is open, and turns red once it is fixed ("Expected to fail, but
+// passed"). Then test.fail() can go. Every check above test.fail() is a normal one: an API that is down,
+// or that goes wrong in a new way, must not look like the bug we know.
 
-  // This API answers 500. A 400 with a clear message would be better,
-  // but the key point is that the booking is refused.
+test('known bug: a booking with missing fields crashes the API', async ({ request, cleanup }) => {
+  const response = await request.post('/booking', { data: { firstname: 'Only a first name' } });
+  // Should the API ever accept it, don't leave the booking behind.
+  if (response.status() === 200) cleanup.push((await response.json()).bookingid);
+  // At least it is not accepted.
   expect(response.status()).toBeGreaterThanOrEqual(400);
+
+  test.fail(true, 'open bug: the API answers 500 instead of a 4xx');
+  expect(response.status()).toBeLessThan(500);
 });
 
 test('known bug: a price sent as text is accepted and saved as null', async ({ request, cleanup }) => {
-  // Marked as expected to fail. The run stays green while the bug is open,
-  // and this test turns red once the API is fixed, so we know to re-check it.
-  test.fail();
-
   const response = await request.post('/booking', {
     data: fakeBooking({ totalprice: 'two hundred' }),
   });
-  const body = await response.json().catch(() => ({}));
-  // The bug creates a booking, so delete it after the test.
-  if (body.bookingid) cleanup.push(body.bookingid);
+  if (response.status() === 200) {
+    const { bookingid, booking } = await response.json();
+    cleanup.push(bookingid); // the bug creates a real booking, so delete it after the test
+    expect(booking.totalprice).toBeNull(); // still the same bug: the price is lost
+  }
+  // At least it does not crash.
+  expect(response.status()).toBeLessThan(500);
 
-  // What should happen: a price that is not a number is refused.
-  expect(response.status()).toBe(400);
+  test.fail(true, 'open bug: the API answers 200 instead of a 4xx');
+  expect(response.status()).toBeGreaterThanOrEqual(400);
 });

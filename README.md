@@ -6,10 +6,10 @@ Playwright API tests for [Restful Booker](https://restful-booker.herokuapp.com/a
 
 **What it shows**
 
-- 14 API tests: 3 auth, 5 booking lifecycle (create, read, PUT, PATCH, delete), 6 negative
+- 14 API tests: 1 health check, 2 login, 5 booking lifecycle (create, read, PUT, PATCH, delete), 4 refused requests, 2 known bugs
 - Checks on the response shape (field names and types), not only status codes
 - Test isolation: every test creates its own booking and deletes it, so tests run in parallel
-- A known API bug kept as an expected failure (`test.fail`), so it stays visible without breaking the build
+- Two known API bugs kept as expected failures (`test.fail`), so they stay visible without breaking the build
 - GitHub Actions on every push, every pull request and once a day, with the HTML report uploaded
 
 **Stack:** JavaScript, Node 20+, Playwright Test (API only, no browser download), GitHub Actions
@@ -22,19 +22,20 @@ npx playwright test
 npx playwright show-report
 ```
 
-Sample output:
+Sample output (shortened):
 
 ```text
-Running 14 tests using 4 workers
-  ✓   3 tests/bookings.spec.js › create a booking: returns an id and saves exactly what we sent (1.0s)
-  ✓   8 tests/health-auth.spec.js › login with a wrong password is refused (586ms)
+Running 14 tests using 2 workers
+  ✓   1 tests/bookings.spec.js › create a booking: returns an id and saves exactly what we sent (1.2s)
+  ✓   8 tests/health-auth.spec.js › login with a wrong password is refused (629ms)
   ...
+  ✘  13 tests/negative.spec.js › known bug: a booking with missing fields crashes the API (845ms)
   ✘  14 tests/negative.spec.js › known bug: a price sent as text is accepted and saved as null (1.1s)
 
-  14 passed (4.9s)
+  14 passed (9.3s)
 ```
 
-Test 14 is marked as an expected failure, so its ✘ counts as a pass. If the API is ever fixed, that test fails and tells you.
+Tests 13 and 14 are marked as expected failures, so their ✘ counts as a pass. If the API ever refuses these requests with a 4xx, they turn red ("Expected to fail, but passed") and tell you that the bug is fixed.
 
 ## Folder map
 
@@ -42,7 +43,7 @@ Test 14 is marked as an expected failure, so its ✘ counts as a pass. If the AP
 tests/fixtures.js          shared fixtures: login token, a fresh booking per test, cleanup
 tests/health-auth.spec.js  health check and login
 tests/bookings.spec.js     booking lifecycle
-tests/negative.spec.js     no token, fake token, unknown id, missing fields, known bug
+tests/negative.spec.js     no token, fake token, unknown id, 2 known bugs
 playwright.config.js       base URL, retries on CI, HTML report
 .github/workflows/         api-tests.yml: push, pull request, daily
 ```
@@ -52,7 +53,7 @@ playwright.config.js       base URL, retries on CI, HTML report
 - **A public practice API.** All the code and data can be public, with no company data.
 - **API tests only.** There's no browser to start, so the whole suite runs in about 5 seconds.
 - **One booking per test, from a fixture.** Tests don't share data, so they run in parallel and in any order.
-- **The known bug stays as `test.fail`.** It's tracked in the suite, not hidden or deleted. If the API is fixed, the test tells you.
+- **Known bugs stay in the suite as `test.fail`.** They're not hidden or deleted. If the API is fixed, the test tells you.
 
 ## Test cases
 
@@ -70,8 +71,8 @@ playwright.config.js       base URL, retries on CI, HTML report
 | 10 | negative | Partial update with a fake token | 403 |
 | 11 | negative | Delete without a token | 403 and the booking is still there |
 | 12 | negative | Get a booking that does not exist | 404 |
-| 13 | negative | Create a booking with missing fields | Refused (4xx or 5xx) |
-| 14 | negative | Known bug: price sent as text | Should be refused, but the API saves it as null. Marked as an expected failure |
+| 13 | negative | Known bug: booking with missing fields | Should be refused with a 4xx, but the API answers 500. Marked as an expected failure |
+| 14 | negative | Known bug: price sent as text | Should be refused with a 4xx, but the API answers 200 and saves the price as null. Marked as an expected failure |
 
 ## How it is built
 
@@ -84,5 +85,5 @@ playwright.config.js       base URL, retries on CI, HTML report
 
 - A failed login answers 200 instead of 401.
 - A delete answers 201 instead of 200 or 204.
-- A booking with missing fields gives a 500 instead of a 400.
+- A booking with missing fields gives a 500 instead of a 400 (test 13).
 - A price sent as text is accepted and saved as null (test 14).
