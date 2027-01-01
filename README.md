@@ -8,7 +8,7 @@ Playwright API tests for [Restful Booker](https://restful-booker.herokuapp.com/a
 
 - 14 API tests: 1 health check, 2 login, 5 booking lifecycle (create, read, PUT, PATCH, delete), 4 refused requests, 2 known bugs
 - Checks on the response shape (field names and types), not only status codes
-- Test isolation: every test creates its own booking and deletes it, so tests run in parallel
+- Test isolation: a test that needs a booking creates its own and deletes it afterwards, so tests run in parallel
 - Two known API bugs kept as expected failures (`test.fail`), so they stay visible without breaking the build
 - GitHub Actions on every push, every pull request and once a day, with the HTML report uploaded
 
@@ -76,7 +76,7 @@ playwright.config.js       base URL, retries on CI, HTML report
 
 ## How it is built
 
-- Each test gets its own booking from a fixture (`tests/fixtures.js`) and everything it creates is deleted afterwards. Tests do not depend on each other or on shared data, so they run in parallel.
+- A test that needs a booking gets its own from a fixture (`tests/fixtures.js`). Everything a test creates is deleted afterwards, and if that delete fails, the test fails. Tests do not depend on each other or on shared data, so they run in parallel.
 - Test data is fake, with a unique last name per booking.
 - The login is the public demo login from the Restful Booker docs.
 - On CI a failed test is retried once, because the practice API is shared and sometimes slow. The HTML report is uploaded as an artifact on every run.
