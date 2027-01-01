@@ -6,11 +6,11 @@ Playwright API tests for [Restful Booker](https://restful-booker.herokuapp.com/a
 
 **What it shows**
 
-- 14 API tests: 1 health check, 2 login, 5 booking lifecycle (create, read, PUT, PATCH, delete), 4 refused requests, 2 known bugs
+- 14 API tests: 1 health check, 2 login, 5 booking lifecycle (create, read, PUT, PATCH, delete), 4 negative, 2 known bugs
 - Checks on the response shape (field names and types), not only status codes
 - Test isolation: a test that needs a booking creates its own and deletes it afterwards, so tests run in parallel
 - Two known API bugs kept as expected failures (`test.fail`), so they stay visible without breaking the build
-- GitHub Actions on every push, every pull request and once a day, with the HTML report uploaded
+- GitHub Actions on every push to main, every pull request and once a day, with the HTML report uploaded
 
 **Stack:** JavaScript, Node 20+, Playwright Test (API only, no browser download), GitHub Actions
 
@@ -45,13 +45,13 @@ tests/health-auth.spec.js  health check and login
 tests/bookings.spec.js     booking lifecycle
 tests/negative.spec.js     no token, fake token, unknown id, 2 known bugs
 playwright.config.js       base URL, retries on CI, HTML report
-.github/workflows/         api-tests.yml: push, pull request, daily
+.github/workflows/         api-tests.yml: push to main, pull request, daily
 ```
 
 ## Why I chose this
 
 - **A public practice API.** All the code and data can be public, with no company data.
-- **API tests only.** There's no browser to start, so the whole suite runs in about 5 seconds.
+- **API tests only.** There's no browser to start, so the whole suite takes about 10 seconds with 2 workers.
 - **One booking per test, from a fixture.** Tests don't share data, so they run in parallel and in any order.
 - **Known bugs stay in the suite as `test.fail`.** They're not hidden or deleted. If the API is fixed, the test tells you.
 
@@ -76,7 +76,7 @@ playwright.config.js       base URL, retries on CI, HTML report
 
 ## How it is built
 
-- A test that needs a booking gets its own from a fixture (`tests/fixtures.js`). Everything a test creates is deleted afterwards, and if that delete fails, the test fails. Tests do not depend on each other or on shared data, so they run in parallel.
+- A test that needs a booking gets its own from a fixture (`tests/fixtures.js`). Everything a test creates is deleted afterwards, and the clean-up checks that the delete worked. Tests do not depend on each other or on shared data, so they run in parallel.
 - Test data is fake, with a unique last name per booking.
 - The login is the public demo login from the Restful Booker docs.
 - On CI a failed test is retried once, because the practice API is shared and sometimes slow. The HTML report is uploaded as an artifact on every run.
@@ -87,3 +87,5 @@ playwright.config.js       base URL, retries on CI, HTML report
 - A delete answers 201 instead of 200 or 204 (test 8).
 - A booking with missing fields gives a 500 instead of a 400 (test 13).
 - A price sent as text is accepted and saved as null (test 14).
+
+I'm Abhi Mishra, a QA automation engineer open to remote roles. More of my work: [abhii.pages.dev](https://abhii.pages.dev)
