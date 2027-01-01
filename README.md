@@ -79,7 +79,7 @@ playwright.config.js       base URL, retries on CI, HTML report
 - A test that needs a booking gets its own from a fixture (`tests/fixtures.js`). Everything a test creates is deleted afterwards, and the clean-up checks that the delete worked. Tests do not depend on each other or on shared data, so they run in parallel.
 - Test data is fake, with a unique last name per booking.
 - The login is the public demo login from the Restful Booker docs.
-- On CI a failed test is retried once, because the practice API is shared and sometimes slow. The HTML report is uploaded as an artifact on every run.
+- The practice API resets itself every 10 minutes and forgets every login. If that happens in the middle of a test, the clean-up logs in again. On CI a failed test is also retried once, because the API is shared and sometimes slow. The HTML report is uploaded as an artifact on every run.
 
 ## API issues the tests show
 
